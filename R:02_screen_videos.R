@@ -1,5 +1,6 @@
 library(tidyverse)
 
+# Read the deduplicated formal video dataset
 formal_videos <- read_csv(
   "data/processed/youtube_formal_unique_videos.csv",
   show_col_types = FALSE
@@ -7,6 +8,8 @@ formal_videos <- read_csv(
 
 nrow(formal_videos)
 
+
+# Create candidate-mention and screening variables
 video_screening <- formal_videos |>
   mutate(
     combined_text = str_c(
@@ -15,6 +18,7 @@ video_screening <- formal_videos |>
       sep = " "
     ),
     
+    # Mention of Abdul El-Sayed
     mentions_elsayed = str_detect(
       combined_text,
       regex(
@@ -23,6 +27,7 @@ video_screening <- formal_videos |>
       )
     ),
     
+    # Mention of Mike Rogers
     mentions_rogers = str_detect(
       combined_text,
       regex(
@@ -31,9 +36,13 @@ video_screening <- formal_videos |>
       )
     ),
     
+    # Additional election-context terms
     mentions_michigan = str_detect(
       combined_text,
-      regex("\\bmichigan\\b", ignore_case = TRUE)
+      regex(
+        "\\bmichigan\\b",
+        ignore_case = TRUE
+      )
     ),
     
     mentions_senate = str_detect(
@@ -44,6 +53,7 @@ video_screening <- formal_videos |>
       )
     ),
     
+    # Classify which candidate is mentioned
     candidate_group = case_when(
       mentions_elsayed & mentions_rogers ~ "Both",
       mentions_elsayed ~ "El-Sayed",
@@ -51,45 +61,33 @@ video_screening <- formal_videos |>
       TRUE ~ "Neither"
     ),
     
-    eligible_auto =
+    # Original, stricter screening rule
+    eligible_strict =
       (mentions_elsayed | mentions_rogers) &
-      (mentions_michigan | mentions_senate)
+      (mentions_michigan | mentions_senate),
+    
+    # New, broader screening rule:
+    # retain any video mentioning either candidate
+    eligible_auto =
+      mentions_elsayed | mentions_rogers
+  )
+
+
+# Examine the screening results
+video_screening |>
+  count(
+    candidate_group,
+    eligible_strict,
+    eligible_auto
   )
 
 video_screening |>
   count(
-    candidate_group,
     eligible_auto
   )
-video_screening |>
-  count(eligible_auto)
 
-set.seed(727)
 
-video_screening |>
-  filter(eligible_auto) |>
-  slice_sample(n = 25) |>
-  select(
-    title,
-    channel_title,
-    candidate_group,
-    video_url
-  ) |>
-  View()
-
-set.seed(727)
-
-video_screening |>
-  filter(!eligible_auto) |>
-  slice_sample(n = 25) |>
-  select(
-    title,
-    channel_title,
-    candidate_group,
-    video_url
-  ) |>
-  View()
-
+# Save the complete screening dataset
 dir.create(
   "data/processed",
   recursive = TRUE,
@@ -102,4 +100,60 @@ write_csv(
 )
 
 
+#Randomly select 25 automatically included videos
+set.seed(727)
+
+auto_included_sample <- video_screening |>
+  filter(eligible_auto) |>
+  slice_sample(n = 25) |>
+  mutate(
+    review_group = "Automatically included"
+  )
+
+
+#Randomly select 25 automatically excluded videos
+set.seed(727)
+
+auto_excluded_sample <- video_screening |>
+  filter(!eligible_auto) |>
+  slice_sample(n = 25) |>
+  mutate(
+    review_group = "Automatically excluded"
+  )
+
+
+#Combine the two groups into a manual-review table
+screening_review_sample <- bind_rows(
+  auto_included_sample,
+  auto_excluded_sample
+) |>
+  mutate(
+    review_id = row_number(),
+    manual_relevant = NA_character_,
+    review_notes = NA_character_
+  ) |>
+  select(
+    review_id,
+    review_group,
+    title,
+    description,
+    channel_title,
+    candidate_group,
+    eligible_strict,
+    eligible_auto,
+    video_url,
+    manual_relevant,
+    review_notes
+  )
+
+
+#Check and save the review sample
+nrow(screening_review_sample)
+
+write_csv(
+  screening_review_sample,
+  "data/processed/screening_review_sample.csv"
+)
+
+View(screening_review_sample)
 
