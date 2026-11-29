@@ -68,8 +68,38 @@ video_screening <- formal_videos |>
     
     # New, broader screening rule:
     # retain any video mentioning either candidate
-    eligible_auto =
-      mentions_elsayed | mentions_rogers
+    eligible_auto = mentions_elsayed | mentions_rogers,
+    
+    mentions_elsayed_v2 = str_detect(
+      combined_text,
+      regex(
+        "abdul\\s+(el|al)[- ]?sayed|\\bel[- ]?sayed\\b",
+        ignore_case = TRUE
+      )
+    ),
+    
+    mentions_rogers_v2 = str_detect(
+      combined_text,
+      regex("\\bmike\\s+rogers\\b|#mikerogers\\b", ignore_case = TRUE)
+    ),
+    
+    mentions_rogers_lastname = str_detect(
+      combined_text,
+      regex("\\brogers\\b", ignore_case = TRUE)
+    ),
+    
+    mentions_michigan_v2 = str_detect(
+      combined_text,
+      regex("\\bmichigan(?:ders?)?\\b", ignore_case = TRUE)
+    ),
+    
+    eligible_auto_v2 =
+      mentions_elsayed_v2 |
+      mentions_rogers_v2 |
+      (mentions_michigan_v2 & mentions_senate) |
+      (mentions_michigan_v2 & mentions_rogers_lastname)
+    
+    
   )
 
 

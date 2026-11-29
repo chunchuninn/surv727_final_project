@@ -1,54 +1,39 @@
 library(tidyverse)
 
-screening_path <- 
-  "data/processed/youtube_video_screening.csv"
-
-if (!file.exists(screening_path)) {
-  stop("data/processed/youtube_video_screening.csv does not exist.")
-}
-
 video_screening <- read_csv(
-  screening_path,
+  "data/processed/youtube_video_screening.csv",
   show_col_types = FALSE
 )
 
 channel_inventory <- video_screening |>
-  filter(eligible_auto) |>
-  group_by(
-    channel_id,
-    channel_title
-  ) |>
+  filter(eligible_auto_v2) |>
+  group_by(channel_id, channel_title) |>
   summarise(
     eligible_video_count = n_distinct(video_id),
-    
-    elsayed_video_count = sum(
-      mentions_elsayed,
-      na.rm = TRUE
+    elsayed_video_count = sum(mentions_elsayed_v2),
+    rogers_video_count = sum(mentions_rogers_v2),
+    both_video_count = sum(mentions_elsayed_v2 & mentions_rogers_v2),
+    context_only_video_count = sum(
+      !mentions_elsayed_v2 & !mentions_rogers_v2
     ),
-    
-    rogers_video_count = sum(
-      mentions_rogers,
-      na.rm = TRUE
-    ),
-    
-    both_video_count = sum(
-      mentions_elsayed & mentions_rogers,
-      na.rm = TRUE
-    ),
-    
-    first_video_date = min(
-      published_at,
-      na.rm = TRUE
-    ),
-    
-    last_video_date = max(
-      published_at,
-      na.rm = TRUE
-    ),
-    
+    first_video_date = min(published_at, na.rm = TRUE),
+    last_video_date = max(published_at, na.rm = TRUE),
     .groups = "drop"
   ) |>
-  arrange(desc(eligible_video_count))
+  arrange(desc(eligible_video_count), channel_title)
 
-nrow(channel_inventory)
+write_csv(
+  channel_inventory,
+  "data/processed/youtube_channel_inventory.csv"
+)
+
+print(nrow(channel_inventory))
+print(
+  channel_inventory |>
+    select(channel_title, eligible_video_count, elsayed_video_count,
+           rogers_video_count, context_only_video_count) |>
+    slice_head(n = 20),
+  n = 20,
+  width = Inf
+)
 
