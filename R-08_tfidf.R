@@ -56,7 +56,10 @@ name_tokens <- c(
 top_terms <- tfidf_comments |>
   unnest_tokens(word, comment_text) |>
   anti_join(tidytext::stop_words, by = "word") |>
-  filter(!word %in% name_tokens, str_detect(word, "^\\p{L}+$")) |>
+  filter(
+    !word %in% c(name_tokens, "michigan", "vote", "dr", "senate"),
+    str_detect(word, "^\\p{L}+$")
+  ) |>
   count(group, comment_id, word) |>
   bind_tf_idf(word, comment_id, n) |>
   group_by(group, word) |>
