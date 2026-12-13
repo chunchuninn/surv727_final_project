@@ -4,8 +4,6 @@ subtitle: "YouTube, Google Trends, and the 2026 Michigan U.S. Senate Election"
 author: "Ying-Chun (Inkin) Chen"
 ---
 
-[GitHub repository and replication files](https://github.com/chunchuninn/surv727_final_project)
-
 <!-- Render from the repository root using RStudio, R Markdown, and a LaTeX distribution.
 R packages: install.packages(c("tidyverse", "tidytext", "readxl", "knitr", "rmarkdown")).
 Only this Rmd is needed in addition to the existing data/ directory in the GitHub repository.
