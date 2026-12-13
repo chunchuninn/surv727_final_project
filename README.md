@@ -14,9 +14,6 @@ The original API retrieval scripts are preserved at the end as non-executing chu
 The two original PDF images and Trump coding records are embedded below those scripts.
 Rendering uses saved study data and coding sheets and needs no YouTube API key. -->
 
-```{r load-embedded-inputs, ref.label="embedded-inputs", echo=FALSE, include=FALSE}
-```
-
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(echo = FALSE, warning = FALSE, message = FALSE, fig.align = "center")
 
