@@ -2,16 +2,6 @@
 title: "Did Online Attention Track the Vote?"
 subtitle: "YouTube, Google Trends, and the 2026 Michigan U.S. Senate Election"
 author: "Ying-Chun (Inkin) Chen"
-output:
-  pdf_document:
-    latex_engine: xelatex
-geometry: margin=0.9in
-fontsize: 11pt
-colorlinks: true
-linkcolor: blue
-urlcolor: blue
-header-includes:
-  - \usepackage{float}
 ---
 
 [GitHub repository and replication files](https://github.com/chunchuninn/surv727_final_project)
